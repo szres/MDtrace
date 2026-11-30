@@ -238,37 +238,45 @@ func TestFailureMessageKinds(t *testing.T) {
 	}
 }
 
-func TestUpdatesCappedAtOnePerInterval(t *testing.T) {
-	f := newNotifyFixture(t)
+func TestUpdatesGoOutOnTheHalfHour(t *testing.T) {
+	f := newNotifyFixture(t) // clock starts 10:00 CST
 	ctx := context.Background()
-	run := func(a int64) {
+	start := f.clock
+	run := func(after time.Duration, a int64) {
 		t.Helper()
+		f.clock = start.Add(after)
 		if err := f.n.afterRun(ctx, f.saveRun(t, map[string]int64{"a.1c": a, "b.1c": 0}, 990000), nil); err != nil {
 			t.Fatal(err)
 		}
-		f.clock = f.clock.Add(5*time.Minute + 3*time.Second) // scheduled 5-min runs start a little late
 	}
 
-	run(0)  // 10:00 first snapshot, nothing to compare
-	run(10) // 10:05 change -> first update (+10)
-	for a := int64(11); a <= 16; a++ {
-		run(a) // 10:10 .. 10:35, changes but inside the 30-min window except the last
+	run(0, 0) // 10:00 first snapshot, nothing to compare
+	for i, a := 1, int64(10); i < 6; i, a = i+1, a+1 {
+		run(time.Duration(i)*5*time.Minute+3*time.Second, a) // 10:05 .. 10:25: changes, but off the mark
 	}
+	if len(f.sender.messages) != 0 {
+		t.Fatalf("no update before 10:30, got %q", f.sender.messages)
+	}
+	run(30*time.Minute+50*time.Second, 16) // the 10:30 run, finished a little late
+	run(32*time.Minute, 17)                // a manual run in the same half hour
+	run(47*time.Minute, 18)                // a run delayed by sleep, off the mark
+	run(60*time.Minute+40*time.Second, 19) // 11:00
 	if len(f.sender.messages) != 2 {
-		t.Fatalf("want 2 updates (10:05 and ~10:35), got %d: %q", len(f.sender.messages), f.sender.messages)
+		t.Fatalf("want updates at 10:30 and 11:00, got %d: %q", len(f.sender.messages), f.sender.messages)
 	}
-	if !strings.Contains(f.sender.messages[0], "Total completions 10 · +10 since 10:00\n") {
-		t.Errorf("first update: %q", f.sender.messages[0])
+	if !strings.Contains(f.sender.messages[0], "MD 2026 Zhuhai · 11-07 10:30") ||
+		!strings.Contains(f.sender.messages[0], "Total completions 16 · +16 since 10:00") {
+		t.Errorf("10:30 update: %q", f.sender.messages[0])
 	}
-	// The second update spans every run since the first message: 16 - 10 = +6.
-	if !strings.Contains(f.sender.messages[1], "Total completions 16 · +6 since 10:05") ||
-		!strings.Contains(f.sender.messages[1], "01|海滨泳场|16|+6|") {
-		t.Errorf("second update: %q", f.sender.messages[1])
+	// The comparison is with the latest run at least about half an hour older: here the manual
+	// 10:32 run.
+	if !strings.Contains(f.sender.messages[1], "MD 2026 Zhuhai · 11-07 11:00") ||
+		!strings.Contains(f.sender.messages[1], "+2 since 10:32") {
+		t.Errorf("11:00 update: %q", f.sender.messages[1])
 	}
 
-	// Quiet runs after the window do not send or move the baseline.
-	f.clock = f.clock.Add(time.Hour)
-	run(16)
+	// A quiet half hour stays quiet.
+	run(90*time.Minute+30*time.Second, 19)
 	if len(f.sender.messages) != 2 {
 		t.Fatalf("unchanged run must not send, got %q", f.sender.messages[2:])
 	}
@@ -336,7 +344,7 @@ func TestUpdateComparesWithLast30Minutes(t *testing.T) {
 	}
 
 	run(0, 0)
-	run(1, 5) // 10:05 first update
+	run(1, 5) // 10:05 change, reported at 10:30
 	for i := 2; i < 24; i++ {
 		run(i, 5) // quiet until 11:55
 	}

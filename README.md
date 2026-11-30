@@ -88,15 +88,22 @@ Every `mdtrace` command takes `-event NAME` (an event under `~/.config/mdtrace/e
        "sourceRouteId": "16cdbb21-…" } ] }
    ```
 
-3. **Optionally add the map geometry** (`geo/routes.json`, `geo/coastline.json`). Without it the
-   charts leave out the maps. The script needs network access for the coastline:
+3. **Optionally add the map geometry** (`geo/routes.json`, `geo/coastline.json`, and optionally
+   `geo/roads.json`). Without it the charts leave out the maps. The script needs network access
+   for the OpenStreetMap layers (via Overpass):
 
    ```sh
    python3 -I scripts/import-geo.py events/<slug> path/to/site/public/missions.json
+   # or from a Bannergress banner, for an inland city with rivers and a road layer:
+   curl -o banner.json https://api.bannergress.com/bnrs/<banner-id>
+   python3 -I scripts/import-geo.py events/<slug> banner.json --rivers 黄浦江,苏州河,吴淞江 --roads
    ```
 
-   The site file lists each route's portals and is joined on `sourceRouteId`. The coastline is
-   OpenStreetMap data, © OpenStreetMap contributors, ODbL 1.0.
+   The routes come from the site file (joined on `sourceRouteId`) or from the banner's portals
+   (joined on mission GUID, with the order checked). `coastline.json` holds the coastline plus the
+   rivers named with `--rivers`; the maps draw it in blue. `--roads` saves the motorway, trunk,
+   primary and secondary roads: the overview draws the expressways and trunk roads, the zoom panel
+   adds the streets. All three layers are OpenStreetMap data, © OpenStreetMap contributors, ODbL 1.0.
 
 4. **Check the event**: `go run ./cmd/mdtrace check -event ./events/<slug>` validates everything and
    prints a summary (missions, weather point, routes, zoom panel).
@@ -123,7 +130,13 @@ pbpaste > ~/.config/mdtrace/intel.cookie && chmod 600 ~/.config/mdtrace/intel.co
 ```
 
 The file is read on every run, so replacing it renews the session; `-cookies FILE` points to
-another file. When the session expires, the run is recorded as failed, a macOS notification is
+another file.
+
+On macOS you can instead let the collector read the session from Safari: log in to Intel in
+Safari and install with `./scripts/install.sh events/<slug> --safari` (the agent then runs
+`collect -cookies safari`). Safari keeps its cookies in a protected container, so add
+`~/.config/mdtrace/bin/mdtrace` to System Settings → Privacy & Security → Full Disk Access. macOS
+ties that permission to the exact binary, so grant it again after every reinstall. When the session expires, the run is recorded as failed, a macOS notification is
 shown, and (with Telegram) an alert asks for a fresh cookie.
 
 Intel sometimes serves all-zero statistics for a mission for about an hour (seen for #03 on
@@ -175,8 +188,8 @@ TELEGRAM_CHAT_ID=123456789
 TELEGRAM_CHANNEL_ID=-1001234567890
 ```
 
-- **Updates**: at most one every 30 minutes, and only when a completion count or rating changed
-  in the last 30 minutes.
+- **Updates**: on the clock, after the :00 and :30 runs (event time), and only when a completion
+  count or rating changed in the last 30 minutes.
   - Each update is a Telegram rich message (`sendRichMessage`, Bot API 10.1+). It contains a
     heading with the event name, the total, a table of every mission (completions, change against
     the snapshot taken 30 minutes earlier, rating), and a slideshow of the charts.
@@ -301,6 +314,6 @@ GROUP BY r.id ORDER BY r.id;"
 
 ## License
 
-Code: [MIT](LICENSE). Each event's `geo/coastline.json` is derived from OpenStreetMap data,
+Code: [MIT](LICENSE). Each event's `geo/coastline.json` and `geo/roads.json` are derived from OpenStreetMap data,
 © OpenStreetMap contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).

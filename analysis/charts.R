@@ -408,6 +408,14 @@ if (!is.na(geo_dir)) {
     to_frame(r$points, mission_guid = r$missionGuid, order = r$order, name = r$displayName, seq = seq_along(r$points))
   }))
   coastline <- bind_rows(lapply(seq_along(coast_json$ways), function(i) to_frame(coast_json$ways[[i]], way = i)))
+  # Optional road network (import-geo.py --roads): drawn lightly under the heat for orientation.
+  roads_path <- file.path(geo_dir, "roads.json")
+  roads <- if (file.exists(roads_path)) {
+    roads_json <- jsonlite::fromJSON(roads_path, simplifyVector = FALSE)$ways
+    bind_rows(lapply(seq_along(roads_json), function(i) {
+      to_frame(roads_json[[i]]$points, way = i, class = roads_json[[i]]$class)
+    }))
+  }
 
   # Each mission's newest snapshot: the newest run may still be in progress or have failed for some missions.
   latest <- snapshots |>
@@ -519,14 +527,16 @@ if (!is.na(geo_dir)) {
   heat_scale <- scale_fill_gradientn(colours = sequential_blues, limits = c(0, 1), na.value = NA,
                                      breaks = c(0.1, 1), labels = c(tr("low", "低"), tr("peak", "峰值")),
                                      name = tr("Heat", "热度"))
-  # The panels do not clip (labels may run past the edge), so the coastline is clipped to each
-  # panel's box here: every segment is cut at the box edges (Liang-Barsky).
-  coast_segments <- coastline |>
-    group_by(way) |>
-    mutate(xend = lead(lng), yend = lead(lat)) |>
-    ungroup() |>
-    filter(!is.na(xend)) |>
-    transmute(x = lng, y = lat, xend, yend)
+  # The panels do not clip (labels may run past the edge), so coastline, rivers and roads are
+  # clipped to each panel's box here: every segment is cut at the box edges (Liang-Barsky).
+  to_segments <- function(lines) {
+    lines |>
+      group_by(way) |>
+      mutate(xend = lead(lng), yend = lead(lat)) |>
+      ungroup() |>
+      filter(!is.na(xend))
+  }
+  coast_segments <- to_segments(coastline) |> transmute(x = lng, y = lat, xend, yend)
   clip_segments <- function(seg, xlim, ylim) {
     dx <- seg$xend - seg$x
     dy <- seg$yend - seg$y
@@ -547,11 +557,27 @@ if (!is.na(geo_dir)) {
     keep <- keep & t0 <= t1
     data.frame(x = seg$x + t0 * dx, y = seg$y + t0 * dy, xend = seg$x + t1 * dx, yend = seg$y + t1 * dy)[keep, ]
   }
+  # Water (coastline, rivers) in a muted blue, so it reads apart from the grey roads.
   coast_layer <- function(xlim, ylim) {
     geom_segment(data = clip_segments(coast_segments, xlim, ylim), aes(x, y, xend = xend, yend = yend),
-                 colour = "#8f8d84", linewidth = 0.35, lineend = "round")
+                 colour = "#7f9fc4", linewidth = 0.45, lineend = "round")
   }
+  # Roads stay recessive: expressways and trunk roads in the overview; the zoom panel adds primary
+  # and secondary streets, which is where most downtown arterials are classed.
+  road_segments <- if (!is.null(roads)) to_segments(roads) |> transmute(x = lng, y = lat, xend, yend, class)
+  road_layer <- function(xlim, ylim, classes) {
+    if (is.null(road_segments)) return(NULL)
+    seg <- road_segments |> filter(class %in% classes)
+    major <- seg$class %in% c("motorway", "trunk")
+    list(
+      geom_segment(data = clip_segments(seg[!major, ], xlim, ylim), aes(x, y, xend = xend, yend = yend),
+                   colour = "#d9d6ce", linewidth = 0.3, lineend = "round"),
+      geom_segment(data = clip_segments(seg[major, ], xlim, ylim), aes(x, y, xend = xend, yend = yend),
+                   colour = "#cfccc3", linewidth = 0.4, lineend = "round"))
+  }
+  overview_roads <- road_layer(overview$lng, overview$lat, c("motorway", "trunk"))
   overview_coast <- coast_layer(overview$lng, overview$lat)
+  zoom_roads <- if (has_focus) road_layer(zoom$lng, zoom$lat, c("motorway", "trunk", "primary", "secondary"))
   zoom_coast <- if (has_focus) coast_layer(zoom$lng, zoom$lat)
   map_theme <- theme_md +
     theme(panel.grid.major = element_blank(), axis.text = element_blank(), axis.title = element_blank(),
@@ -572,6 +598,7 @@ if (!is.na(geo_dir)) {
     zoom_labels <- cluster_missions |> mutate(label = label_for(mission_guid)) |> filter(!is.na(label))
     p_overview <- ggplot() +
       rain_wash(overview$lng, overview$lat, rain_mm) +
+      overview_roads +
       geom_raster(data = overview_heat, aes(lng, lat, fill = heat, alpha = opacity), interpolate = TRUE) +
       overview_coast +
       (if (has_focus) list(
@@ -590,6 +617,7 @@ if (!is.na(geo_dir)) {
     }
     p_zoom <- ggplot() +
       rain_wash(zoom$lng, zoom$lat, rain_mm) +
+      zoom_roads +
       geom_raster(data = zoom_heat, aes(lng, lat, fill = heat, alpha = opacity), interpolate = TRUE) +
       zoom_coast +
       geom_path(data = cluster, aes(lng, lat, group = mission_guid), colour = ink_secondary,
@@ -606,7 +634,7 @@ if (!is.na(geo_dir)) {
     m <- centres[match(guid, centres$mission_guid), ]
     sprintf("%02d %s · %s", m$order, m$name, value)
   }
-  map_caption <- paste(caption, tr("· Coastline © OpenStreetMap contributors", "· 海岸线 © OpenStreetMap 贡献者"))
+  map_caption <- paste(caption, tr("· Map data © OpenStreetMap contributors", "· 地图数据 © OpenStreetMap 贡献者"))
 
   if (final_mode) {
     # 5a (final). Static map of the whole event, each panel scaled to its own hottest spot.

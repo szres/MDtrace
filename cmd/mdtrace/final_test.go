@@ -53,7 +53,7 @@ func TestBuildFinalReport(t *testing.T) {
 		t.Fatalf("total=%d missions=%d", r.total, len(r.missions))
 	}
 	a, b := r.missions[0], r.missions[1]
-	if a.name != "海滨泳场" || b.name != "MD b.1c" || a.firstRating != 100 || a.rating != 85 || b.firstRating != 50 {
+	if a.name != "海滨泳场" || b.name != "MD b.1c" || a.rating != 85 || !a.rated || b.rating != 60 {
 		t.Fatalf("missions = %+v", r.missions)
 	}
 
@@ -101,10 +101,10 @@ func TestBuildFinalReport(t *testing.T) {
 	charts := []string{"/tmp/f/event_anim.mp4", "/tmp/f/total.png"}
 	for l, wants := range map[lang][]string{
 		english: {"🏁 MD 2026 Zhuhai · final summary", "20 unique completions across 3 missions", "Highlights",
-			"#|Mission|Done|Rating|Δ", "01|海滨泳场|12|85.0%|-15.0", "02|MD b.1c|6|60.0%|+10.0", "03|MD c.1c|2|0.0%|",
+			"#|Mission|Done|Rating\n", "01|海滨泳场|12|85.0%\n", "02|MD b.1c|6|60.0%\n", "03|MD c.1c|2|0.0%\n",
 			"[slideshow event_anim.mp4=Mission Day replay (animation), total.png=Total completions and hourly pace]",
 			"Weather: Apple Weather"},
-		chinese: {"🏁 MD 2026 珠海 · 最终总结", "20 次独立完成，共 3 个任务", "亮点", "#|任务|完成|评分|Δ",
+		chinese: {"🏁 MD 2026 珠海 · 最终总结", "20 次独立完成，共 3 个任务", "亮点", "#|任务|完成|评分\n",
 			"[slideshow event_anim.mp4=任务日回放 (animation), total.png=总完成数与每小时进度]", "天气：Apple Weather"},
 	} {
 		msg := flatten(r.richBlocks(l, charts))
@@ -116,7 +116,7 @@ func TestBuildFinalReport(t *testing.T) {
 	}
 	r.preview = true
 	for l, wants := range map[lang][]string{
-		english: {"final summary (preview)", "#02 MD b.1c: 6 · 60.00% (Δ +10.0)", "🔥 Busiest hour"},
+		english: {"final summary (preview)", "#02 MD b.1c: 6 · 60.00%\n", "🔥 Busiest hour"},
 		chinese: {"最终总结（预览）", "亮点", "🔥 最热闹的一小时"},
 	} {
 		plain := r.plainText(l)

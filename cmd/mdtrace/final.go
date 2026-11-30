@@ -30,7 +30,6 @@ type finalMission struct {
 	name          string
 	completed     int64
 	rating        float64 // percent; 0 until the first rating
-	firstRating   float64 // percent at the mission's first rated snapshot
 	rated         bool
 	avgDurationMs int64
 }
@@ -93,8 +92,8 @@ func buildFinalReport(rows []store.Row, hours []weather.Hour, names map[string]s
 		m.completed = row.CompletedCount
 		m.rating = float64(row.RatingE6) / 10000
 		m.avgDurationMs = row.AverageDurationMs
-		if !m.rated && row.RatingE6 > 0 {
-			m.rated, m.firstRating = true, m.rating
+		if row.RatingE6 > 0 {
+			m.rated = true
 		}
 		if row.RunStartedAt.After(r.end) {
 			r.end = row.RunStartedAt
@@ -340,19 +339,11 @@ func (r finalReport) highlights(l lang) []string {
 }
 
 func (r finalReport) footer(l lang) string {
-	text := l.pick("Δ = rating change since the mission's first rating. Source: Ingress Intel, sampled every 5 min.",
-		"Δ = 与该任务首次评分相比的评分变化。数据来源：Ingress Intel，每 5 分钟采样。")
+	text := l.pick("Source: Ingress Intel, sampled every 5 min.", "数据来源：Ingress Intel，每 5 分钟采样。")
 	if r.weather != nil {
 		text += " " + l.pick(weatherAttribution, "天气：Apple Weather (weatherkit.apple.com/legal-attribution.html)")
 	}
 	return text
-}
-
-func ratingDelta(m finalMission) string {
-	if !m.rated {
-		return ""
-	}
-	return fmt.Sprintf("%+.1f", m.rating-m.firstRating)
 }
 
 func (r finalReport) plainText(l lang) string {
@@ -368,11 +359,7 @@ func (r finalReport) plainText(l lang) string {
 	}
 	b.WriteByte('\n')
 	for _, m := range r.missions {
-		fmt.Fprintf(&b, "#%02d %s: %d · %.2f%%", m.order, m.name, m.completed, m.rating)
-		if d := ratingDelta(m); d != "" {
-			fmt.Fprintf(&b, " (Δ %s)", d)
-		}
-		b.WriteByte('\n')
+		fmt.Fprintf(&b, "#%02d %s: %d · %.2f%%\n", m.order, m.name, m.completed, m.rating)
 	}
 	b.WriteString("\n" + r.footer(l))
 	return b.String()
@@ -387,7 +374,7 @@ func (r finalReport) richBlocks(l lang, charts []string) []telegram.RichBlock {
 	}
 	rows := [][]telegram.TableCell{{
 		header("#", "right"), header(l.pick("Mission", "任务"), "left"), header(l.pick("Done", "完成"), "right"),
-		header(l.pick("Rating", "评分"), "right"), header("Δ", "right"),
+		header(l.pick("Rating", "评分"), "right"),
 	}}
 	for _, m := range r.missions {
 		rows = append(rows, []telegram.TableCell{
@@ -395,7 +382,6 @@ func (r finalReport) richBlocks(l lang, charts []string) []telegram.RichBlock {
 			cell(m.name, "left"),
 			cell(fmt.Sprint(m.completed), "right"),
 			cell(fmt.Sprintf("%.1f%%", m.rating), "right"),
-			cell(ratingDelta(m), "right"),
 		})
 	}
 	count, rest := r.totalLine(l)

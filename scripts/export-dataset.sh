@@ -41,17 +41,21 @@ SQL
 # never leaves a half-written event behind.
 stage="$work/event"
 mkdir -p "$stage/data"
+# export_csv NAME COLUMNS FROM...: sqlite3 prints no header for an empty result, so the header is
+# written here and every file has one even when a table has no rows.
 export_csv() {
-  sqlite3 -csv -header "$work/mdtrace.sqlite" "$2" > "$stage/data/$1.csv"
+  local file="$stage/data/$1.csv"
+  printf '%s\r\n' "$(printf '%s' "$2" | tr -d ' \n')" > "$file"
+  sqlite3 -csv "$work/mdtrace.sqlite" "SELECT $2 $3" >> "$file"
 }
-export_csv runs "SELECT id, started_at, finished_at, missions_total, missions_ok, error FROM runs ORDER BY id"
-export_csv snapshots "SELECT run_id, mission_order, mission_guid, title, author, faction, completed_count,
-  rating_e6, average_duration_ms, fetched_at FROM snapshots ORDER BY run_id, mission_order"
-export_csv failures "SELECT run_id, mission_guid, error, failed_at FROM failures ORDER BY run_id, mission_guid"
-export_csv weather_current "SELECT run_id, as_of, condition, temperature, apparent_temperature, humidity,
-  precipitation_intensity, wind_speed FROM weather_current ORDER BY run_id"
-export_csv weather_hours "SELECT hour_start, condition, temperature, precipitation_chance, precipitation_amount,
-  fetched_at FROM weather_hours ORDER BY hour_start"
+export_csv runs "id, started_at, finished_at, missions_total, missions_ok, error" "FROM runs ORDER BY id"
+export_csv snapshots "run_id, mission_order, mission_guid, title, author, faction, completed_count,
+  rating_e6, average_duration_ms, fetched_at" "FROM snapshots ORDER BY run_id, mission_order"
+export_csv failures "run_id, mission_guid, error, failed_at" "FROM failures ORDER BY run_id, mission_guid"
+export_csv weather_current "run_id, as_of, condition, temperature, apparent_temperature, humidity,
+  precipitation_intensity, wind_speed" "FROM weather_current ORDER BY run_id"
+export_csv weather_hours "hour_start, condition, temperature, precipitation_chance, precipitation_amount,
+  fetched_at" "FROM weather_hours ORDER BY hour_start"
 
 cp "$work/mdtrace.sqlite" "$stage/data/mdtrace.sqlite"
 cp "$event/missions.json" "$stage/data/missions.json"

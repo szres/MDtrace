@@ -17,6 +17,8 @@
     <string>-notify</string>
     <string>-charts</string>
     <string>@DIR@/charts.R</string>
+    <string>-cookies</string>
+    <string>@COOKIES@</string>
   </array>
 
   <key>EnvironmentVariables</key>

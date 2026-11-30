@@ -26,13 +26,14 @@ import (
 	"mdtrace/internal/event"
 	"mdtrace/internal/intel"
 	"mdtrace/internal/missions"
+	"mdtrace/internal/safari"
 	"mdtrace/internal/store"
 	"mdtrace/internal/telegram"
 	"mdtrace/internal/weather"
 )
 
 const usage = `usage:
-  mdtrace collect       -event EVENT [-dir DIR] [-cookies FILE] [-delay 2.5s] [-notify]
+  mdtrace collect       -event EVENT [-dir DIR] [-cookies FILE|safari] [-delay 2.5s] [-notify]
                         [-charts charts.R] [-rscript Rscript]
   mdtrace export        -event EVENT [-dir DIR] [-o FILE] [-weather FILE]
   mdtrace telegram-test -event EVENT [-dir DIR] [-charts charts.R]
@@ -51,6 +52,8 @@ in weatherkit.p8) for weather in updates and charts.
 The Intel session comes from FILE (default DIR/intel.cookie): the Cookie request
 header of a logged-in https://intel.ingress.com tab, copied from the browser's
 developer tools. It is re-read on every run, so replacing the file renews the session.
+On macOS, -cookies safari reads the session from Safari's cookie store instead (log in to
+Intel in Safari; the mdtrace binary needs Full Disk Access).
 `
 
 func main() {
@@ -132,7 +135,7 @@ func runCollect(ctx context.Context, args []string) error {
 	flags := addEventFlags(fs)
 	dir := flags.dir
 	delay := fs.Duration("delay", 2500*time.Millisecond, "pause between Intel requests")
-	cookies := fs.String("cookies", "", "file holding the Cookie header of a logged-in Intel session (default DIR/intel.cookie)")
+	cookies := fs.String("cookies", "", `file holding the Cookie header of a logged-in Intel session (default DIR/intel.cookie), or "safari" to read Safari's cookie store`)
 	notify := fs.Bool("notify", false, "show a macOS notification when the Intel session has expired")
 	chartsScript := fs.String("charts", "", "path to charts.R; when set, Telegram updates include charts")
 	rscript := fs.String("rscript", "Rscript", "Rscript executable used to render charts")
@@ -190,7 +193,7 @@ func runCollect(ctx context.Context, args []string) error {
 			startErr = db.FinishRun(ctx, runID, 0, err)
 		}
 		report(collectResult{RunID: runID}, err)
-		return handleCollectError(errors.Join(err, startErr), *notify)
+		return handleCollectError(errors.Join(err, startErr), *notify, *cookies)
 	}
 	c := &collector{fetcher: fetcher, store: db, logger: logger, delay: *delay, sleep: sleepContext, now: time.Now}
 	logger.Printf("run start: %s, %d missions", ev.Slug, len(list))
@@ -208,7 +211,7 @@ func runCollect(ctx context.Context, args []string) error {
 		}
 	}
 	report(res, err)
-	return handleCollectError(err, *notify)
+	return handleCollectError(err, *notify, *cookies)
 }
 
 // newNotifier returns nil when Telegram is not configured; a broken config is logged, not fatal,
@@ -385,19 +388,49 @@ func namesByGUID(list []missions.Mission) map[string]string {
 	return names
 }
 
-// readCookieHeader is re-run on every collection so a replaced cookie file is picked up.
-// Failures are reported as intel.ErrAuth because they all mean "no usable session".
-func readCookieHeader(path string) (string, error) {
-	raw, err := os.ReadFile(path)
+// safariSource is the -cookies value that reads the session from Safari instead of a file.
+const safariSource = "safari"
+
+// readCookieHeader is re-run on every collection so a replaced cookie file or a fresh Safari
+// login is picked up. Failures are reported as intel.ErrAuth because they all mean "no usable
+// session".
+func readCookieHeader(source string) (string, error) {
+	if source == safariSource {
+		path, err := safari.DefaultPath()
+		if err != nil {
+			return "", fmt.Errorf("%w: %w", intel.ErrAuth, err)
+		}
+		return safariCookieHeader(path, time.Now())
+	}
+	raw, err := os.ReadFile(source)
 	if err != nil {
 		return "", fmt.Errorf("%w: %w", intel.ErrAuth, err)
 	}
 	return string(raw), nil
 }
 
-func handleCollectError(err error, notify bool) error {
+// safariCookieHeader builds the Intel Cookie header from the unexpired cookies in a Safari store.
+func safariCookieHeader(path string, now time.Time) (string, error) {
+	all, err := safari.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("%w: %w", intel.ErrAuth, err)
+	}
+	header := safari.CookieHeader(safari.ForHost(all, "intel.ingress.com", now))
+	if header == "" {
+		return "", fmt.Errorf("%w: Safari has no unexpired intel.ingress.com cookies", intel.ErrAuth)
+	}
+	return header, nil
+}
+
+func handleCollectError(err error, notify bool, source string) error {
 	if err != nil && notify && errors.Is(err, intel.ErrAuth) {
 		message := "Intel session expired. Copy a fresh Cookie header from intel.ingress.com into the cookie file."
+		if source == safariSource {
+			message = "Intel session expired. Log in to intel.ingress.com in Safari."
+			if errors.Is(err, os.ErrPermission) {
+				message = "Cannot read Safari cookies. Grant Full Disk Access to ~/.config/mdtrace/bin/mdtrace."
+			}
+		}
 		script := fmt.Sprintf(`display notification %q with title "MDTrace" sound name "Basso"`, message)
 		if notifyErr := exec.Command("osascript", "-e", script).Run(); notifyErr != nil {
 			err = errors.Join(err, fmt.Errorf("notification failed: %w", notifyErr))

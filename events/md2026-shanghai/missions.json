@@ -1,0 +1,169 @@
+{
+  "kind": "mission-links",
+  "reviewed": true,
+  "exportedAt": "2026-11-27T18:31:40.748Z",
+  "missions": [
+    {
+      "order": 1,
+      "displayName": "马相伯故居",
+      "title": "MD 2026: Shanghai, 马相伯故居",
+      "missionGuid": "bbdd727d613f4236b36d7617fae88e8b.1c",
+      "intelUrl": "https://intel.ingress.com/mission/bbdd727d613f4236b36d7617fae88e8b.1c",
+      "missionUrl": "https://link.ingress.com/mission/bbdd727d613f4236b36d7617fae88e8b.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/xDcURduPadvfW0Ne5q2JJ4ZK4aMqFj-uAM_ZmEkFpheG15JDtiYiYMsIRv_iRJePEpajFKHRWmEiNsKUyOsR1eIBx0Izobi2hKI"
+    },
+    {
+      "order": 2,
+      "displayName": "史量才故居",
+      "title": "MD 2026: Shanghai, 史量才故居",
+      "missionGuid": "b040050c1a774ebd9f99b40576007d90.1c",
+      "intelUrl": "https://intel.ingress.com/mission/b040050c1a774ebd9f99b40576007d90.1c",
+      "missionUrl": "https://link.ingress.com/mission/b040050c1a774ebd9f99b40576007d90.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/3Y_FanW89I_jHTqoKn3HqTsbL_1gXaoToU5JouI44-2ANN5wJx827HRgLUZdKM-FXV7r0gTRo7M6NGgpXwNWwoK0B8_NZg05AQ"
+    },
+    {
+      "order": 3,
+      "displayName": "张充仁纪念馆",
+      "title": "MD 2026: Shanghai, 张充仁纪念馆",
+      "missionGuid": "344d8afac26744a2a709956dce2039e8.1c",
+      "intelUrl": "https://intel.ingress.com/mission/344d8afac26744a2a709956dce2039e8.1c",
+      "missionUrl": "https://link.ingress.com/mission/344d8afac26744a2a709956dce2039e8.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/JDhXL6rWEf8sVd2DXTabV8BSHtohJ78iYWAicIfa7oUBPc5-VwOeGo5MDzLG6ltoH_BFDAkarCB3pjk9SDhufEnPuXnCaeaE_g"
+    },
+    {
+      "order": 4,
+      "displayName": "徐光启纪念馆",
+      "title": "MD 2026: Shanghai, 徐光启纪念馆",
+      "missionGuid": "95d188724d7d4641b9131569671d1698.1c",
+      "intelUrl": "https://intel.ingress.com/mission/95d188724d7d4641b9131569671d1698.1c",
+      "missionUrl": "https://link.ingress.com/mission/95d188724d7d4641b9131569671d1698.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/MKvtS7xEtTL2szTn_HlNEBqGbkDZQaQvVHeXX29crG39qqOemkKh-mSUdS40NuDosEHjbf4vFdk5wi7r-CgTirm1LYFbxdPtnw"
+    },
+    {
+      "order": 5,
+      "displayName": "钱学森图书馆",
+      "title": "MD 2026: Shanghai, 钱学森图书馆",
+      "missionGuid": "424a7fac998a4fcdad3e1d154139d836.1c",
+      "intelUrl": "https://intel.ingress.com/mission/424a7fac998a4fcdad3e1d154139d836.1c",
+      "missionUrl": "https://link.ingress.com/mission/424a7fac998a4fcdad3e1d154139d836.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/hC_GJYgCOB3qrOEwGhxLK62kMO72hJcSgHRtj4AXP_5tYChAs2-DNL67R2XN2g4qrsdY-WhlrXVGuHhXoqpFMHDXVZahLTpbcA"
+    },
+    {
+      "order": 6,
+      "displayName": "宋庆龄故居",
+      "title": "MD 2026: Shanghai, 宋庆龄故居",
+      "missionGuid": "9181e7ffa7144f6b8f9ee5790b1434e1.1c",
+      "intelUrl": "https://intel.ingress.com/mission/9181e7ffa7144f6b8f9ee5790b1434e1.1c",
+      "missionUrl": "https://link.ingress.com/mission/9181e7ffa7144f6b8f9ee5790b1434e1.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/GvyH2ZZfd4diHCer_TVFzs5wT6mSjoJU86k-cm_MDOGTYQCicXrHb8H7V-TXqWhdtIb2bO23V21s0M-ot0lwARlMsnktdrLIi6o"
+    },
+    {
+      "order": 7,
+      "displayName": "巴金故居",
+      "title": "MD 2026: Shanghai, 巴金故居",
+      "missionGuid": "e4fa2c0588c94aee865518968767f953.1c",
+      "intelUrl": "https://intel.ingress.com/mission/e4fa2c0588c94aee865518968767f953.1c",
+      "missionUrl": "https://link.ingress.com/mission/e4fa2c0588c94aee865518968767f953.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/si1XFVl9TlumT1zc7EJUPQWiqD3OMiL45ZA5So-rF5kAOltrXr8M5MZtiZ5ES5jdm5Q4e44yUWKBVkLC6FO8TEA_uaVgdoKD"
+    },
+    {
+      "order": 8,
+      "displayName": "夏衍旧居",
+      "title": "MD 2026: Shanghai, 夏衍旧居",
+      "missionGuid": "0b54a8a9d91f409aaa87ba60002eabd9.1c",
+      "intelUrl": "https://intel.ingress.com/mission/0b54a8a9d91f409aaa87ba60002eabd9.1c",
+      "missionUrl": "https://link.ingress.com/mission/0b54a8a9d91f409aaa87ba60002eabd9.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/YKMZqAHwv8OnaevTNlJpP1KXXIplyV60Alxfz0QdgLsMC03kti385j7O36sWpjGAJkYEMeMjvSXMm6qG15UMSQkyAQYXgtBXqw"
+    },
+    {
+      "order": 9,
+      "displayName": "张乐平故居",
+      "title": "MD 2026: Shanghai, 张乐平故居",
+      "missionGuid": "9e6ca3d6f964487681561629ed4e39ff.1c",
+      "intelUrl": "https://intel.ingress.com/mission/9e6ca3d6f964487681561629ed4e39ff.1c",
+      "missionUrl": "https://link.ingress.com/mission/9e6ca3d6f964487681561629ed4e39ff.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/3d_9j5YPoEqFVXq2j7iaGi8Nn7r1mSMalQKzNs8VOTItsRh1Y0WqjbEyB_EjDbElOi5TvtxiOsBMeohRTmkpru8p-BvNrnH-"
+    },
+    {
+      "order": 10,
+      "displayName": "蔡元培故居",
+      "title": "MD 2026: Shanghai, 蔡元培故居",
+      "missionGuid": "7023980183b345c39b4ce0efb86f0b97.1c",
+      "intelUrl": "https://intel.ingress.com/mission/7023980183b345c39b4ce0efb86f0b97.1c",
+      "missionUrl": "https://link.ingress.com/mission/7023980183b345c39b4ce0efb86f0b97.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/cSFGiWGKlIIuiHDdy3NVUG1FK3vE8TKT3Se03P2XYZY6Kzglr6Qf21DanHq_fvqseR4MY_izVOryCIi-pobUffQ9PiWEX5e7lAE"
+    },
+    {
+      "order": 11,
+      "displayName": "张爱玲故居",
+      "title": "MD 2026: Shanghai, 张爱玲故居",
+      "missionGuid": "b37a0f44f3a544cfa17c14a600523ff1.1c",
+      "intelUrl": "https://intel.ingress.com/mission/b37a0f44f3a544cfa17c14a600523ff1.1c",
+      "missionUrl": "https://link.ingress.com/mission/b37a0f44f3a544cfa17c14a600523ff1.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/wqhGbwCUb08GdkA82otrRnBAuSWPJ_-ep_BwQerCSi3YjDOrmXKWZBpjLoPc2QV_mzashDsM7TekctjO0H3E_FQ5zMrHxNM"
+    },
+    {
+      "order": 12,
+      "displayName": "毛泽东旧居",
+      "title": "MD 2026: Shanghai, 毛泽东旧居",
+      "missionGuid": "2bb8f11415b74fabb92905d098f35d52.1c",
+      "intelUrl": "https://intel.ingress.com/mission/2bb8f11415b74fabb92905d098f35d52.1c",
+      "missionUrl": "https://link.ingress.com/mission/2bb8f11415b74fabb92905d098f35d52.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/Iz-YHdc6f5HqrkORulSKiHVX9w1yOi1E6tgMPJRC4J1Nm6ix7Fgtz-FSyTw65XqgETlt26En_MJx99i2rxKjSmoV0CNGBIB5Hg"
+    },
+    {
+      "order": 13,
+      "displayName": "孙中山故居",
+      "title": "MD 2026: Shanghai, 孙中山故居",
+      "missionGuid": "c88188f1715a4a458ec4bfb7932e2c17.1c",
+      "intelUrl": "https://intel.ingress.com/mission/c88188f1715a4a458ec4bfb7932e2c17.1c",
+      "missionUrl": "https://link.ingress.com/mission/c88188f1715a4a458ec4bfb7932e2c17.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/KN4KbenGVBJfEXHc8flaOOej_Jaoofv1uzur78fogIFn3KqLHmOg9iHLkMx37eALCAzjPsbvSidhVtKSCbX9vqQW-fSIhTVG"
+    },
+    {
+      "order": 14,
+      "displayName": "周公馆",
+      "title": "MD 2026: Shanghai, 周公馆",
+      "missionGuid": "55907c1df5f8435c86a7151d8846f100.1c",
+      "intelUrl": "https://intel.ingress.com/mission/55907c1df5f8435c86a7151d8846f100.1c",
+      "missionUrl": "https://link.ingress.com/mission/55907c1df5f8435c86a7151d8846f100.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/tERQTld1px10FART9uDe22nk1BEAgKHfc7ZcXGY-ydnJMkTAOEC2PfT8KkF2x7wLwDz2YpPebRz8lbEZZr1gH4NObPSG2COV"
+    },
+    {
+      "order": 15,
+      "displayName": "吴昌硕纪念馆",
+      "title": "MD 2026: Shanghai, 吴昌硕纪念馆",
+      "missionGuid": "79447a614897456980d06a5e7c9e612d.1c",
+      "intelUrl": "https://intel.ingress.com/mission/79447a614897456980d06a5e7c9e612d.1c",
+      "missionUrl": "https://link.ingress.com/mission/79447a614897456980d06a5e7c9e612d.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/J_LE8shS26EYaouV5NkFhet6X1fNktIVPxN4wH1wORNMHuN0y3R6nFMcbK_Q1pLITuVC_Bm8WGxY-aNSJfd7zbZ9erGhLalk9w"
+    },
+    {
+      "order": 16,
+      "displayName": "丁玲旧居",
+      "title": "MD 2026: Shanghai, 丁玲旧居",
+      "missionGuid": "85f51ea91fc44e36997af05374efa0d6.1c",
+      "intelUrl": "https://intel.ingress.com/mission/85f51ea91fc44e36997af05374efa0d6.1c",
+      "missionUrl": "https://link.ingress.com/mission/85f51ea91fc44e36997af05374efa0d6.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/mh_w7iy5g7g6IvNTlymZua1Wnc2afiOSeXJW9tGmxQmd46vfkDFHPij_PJiZJmAyfgK2xBF2FAWW5tG1TY8gg3fBNbjj8Fne0w"
+    },
+    {
+      "order": 17,
+      "displayName": "鲁迅故居",
+      "title": "MD 2026: Shanghai, 鲁迅故居",
+      "missionGuid": "448387a505984eb382106246b12cd4fc.1c",
+      "intelUrl": "https://intel.ingress.com/mission/448387a505984eb382106246b12cd4fc.1c",
+      "missionUrl": "https://link.ingress.com/mission/448387a505984eb382106246b12cd4fc.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/qzdV_MvVUQYtwlzcleKwU0DpeC6vp-boLXhdVlBdoeDOPs-zj1PJbXUJ931Q7-IdhrAMGPzkOY9JU-BA3IbUtINMH4dvCMFj"
+    },
+    {
+      "order": 18,
+      "displayName": "李白烈士故居",
+      "title": "MD 2026: Shanghai, 李白烈士故居",
+      "missionGuid": "62a14ab9ff7a4361b0416a9c99696bc6.1c",
+      "intelUrl": "https://intel.ingress.com/mission/62a14ab9ff7a4361b0416a9c99696bc6.1c",
+      "missionUrl": "https://link.ingress.com/mission/62a14ab9ff7a4361b0416a9c99696bc6.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/aBMQS3VloFK5R2cNU23dXGMzeZMt8zJnJJ37uXCy8981xXbMKIjsSIWEmHKFtVdhvkEkDiXp92iv4iC_KjeSDmAluTDpLz9_AQ"
+    }
+  ]
+}

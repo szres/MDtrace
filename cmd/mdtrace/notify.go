@@ -19,8 +19,12 @@ const (
 	alertWeather    = "weather_failure"
 
 	failureRepeat = 2 * time.Hour
-	// Updates are sent at most this often and report the change over this window.
+	// Updates go out on the clock, at :00 and :30 local time, and report the change over the
+	// preceding half hour.
 	updateEvery = 30 * time.Minute
+	// The run that starts on a half-hour mark finishes well within this window; later runs in the
+	// same half hour do not send.
+	updateWindow = 5 * time.Minute
 	// Runs start a few seconds after their scheduled minute, so exact 30-minute comparisons would
 	// miss the run scheduled 30 minutes earlier and shift the window by one interval.
 	updateSlack        = 2 * time.Minute
@@ -135,15 +139,21 @@ func (n *notifier) resolve(ctx context.Context, key, msg string) error {
 	return n.store.ClearAlert(ctx, key)
 }
 
-// sendChanges sends at most one update per updateEvery, reporting the change since the run
-// about updateEvery before this one.
+// sendChanges sends the update of the run on a :00 or :30 mark, reporting the change since the
+// run about updateEvery before this one. Each half hour gets at most one update.
 func (n *notifier) sendChanges(ctx context.Context, runID int64) error {
 	now := n.now()
+	local := now.In(n.loc)
+	sinceMark := time.Duration(local.Minute()%30)*time.Minute + time.Duration(local.Second())*time.Second +
+		time.Duration(local.Nanosecond())
+	if sinceMark >= updateWindow {
+		return nil
+	}
 	lastSent, sentBefore, err := n.store.LastUpdateSentAt(ctx)
 	if err != nil {
 		return err
 	}
-	if sentBefore && now.Sub(lastSent) < updateEvery-updateSlack {
+	if sentBefore && !lastSent.Before(now.Add(-sinceMark)) {
 		return nil
 	}
 	baseline, baselineAt, ok, err := n.store.BaselineRun(ctx, runID, updateEvery-updateSlack)

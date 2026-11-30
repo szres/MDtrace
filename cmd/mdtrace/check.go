@@ -15,8 +15,11 @@ import (
 
 // geoSummary describes an event's map inputs; a zero value means the event has none.
 type geoSummary struct {
-	routes, coastlineWays int
+	routes, coastlineWays, roadWays int
 }
+
+// roadClasses are the OpenStreetMap highway classes import-geo.py saves and charts.R draws.
+var roadClasses = map[string]bool{"motorway": true, "trunk": true, "primary": true, "secondary": true}
 
 // checkGeo validates geo/routes.json and geo/coastline.json against the mission list. Both files
 // are optional together: without them the charts simply leave out the maps.
@@ -67,7 +70,45 @@ func checkGeo(ev *event.Event, list []missions.Mission) (geoSummary, error) {
 	if err := json.Unmarshal(coastRaw, &coast); err != nil {
 		return geoSummary{}, fmt.Errorf("geo/coastline.json: %w", err)
 	}
-	return geoSummary{routes: len(routes.Routes), coastlineWays: len(coast.Ways)}, nil
+	roads, err := checkRoads(ev)
+	if err != nil {
+		return geoSummary{}, err
+	}
+	return geoSummary{routes: len(routes.Routes), coastlineWays: len(coast.Ways), roadWays: roads}, nil
+}
+
+// checkRoads validates the optional geo/roads.json and returns its number of ways.
+func checkRoads(ev *event.Event) (int, error) {
+	raw, err := os.ReadFile(ev.Path("geo", "roads.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, fmt.Errorf("geo/roads.json: %w", err)
+	}
+	var roads struct {
+		Ways []struct {
+			Class  string      `json:"class"`
+			Points [][]float64 `json:"points"`
+		} `json:"ways"`
+	}
+	if err := json.Unmarshal(raw, &roads); err != nil {
+		return 0, fmt.Errorf("geo/roads.json: %w", err)
+	}
+	for i, w := range roads.Ways {
+		if !roadClasses[w.Class] {
+			return 0, fmt.Errorf("geo/roads.json: way %d has unknown class %q", i, w.Class)
+		}
+		if len(w.Points) < 2 {
+			return 0, fmt.Errorf("geo/roads.json: way %d has fewer than 2 points", i)
+		}
+		for _, p := range w.Points {
+			if len(p) != 2 {
+				return 0, fmt.Errorf("geo/roads.json: way %d has a point that is not [lat, lng]", i)
+			}
+		}
+	}
+	return len(roads.Ways), nil
 }
 
 // checkEvent validates everything an event needs and writes a short summary.
@@ -107,7 +148,11 @@ func checkEvent(w io.Writer, ev *event.Event, list []missions.Mission) error {
 			}
 			focus = fmt.Sprintf("zoom on %s (%s)", f.Label.EN, strings.Join(labels, " "))
 		}
-		fmt.Fprintf(w, "map        %d routes, %d coastline ways, %s\n", geo.routes, geo.coastlineWays, focus)
+		roads := "no roads"
+		if geo.roadWays > 0 {
+			roads = fmt.Sprintf("%d road ways", geo.roadWays)
+		}
+		fmt.Fprintf(w, "map        %d routes, %d coastline/river ways, %s, %s\n", geo.routes, geo.coastlineWays, roads, focus)
 	}
 	return nil
 }
