@@ -39,6 +39,7 @@ const usage = `usage:
   mdtrace telegram-test -event EVENT [-dir DIR] [-charts charts.R]
   mdtrace weather-test  -event EVENT [-dir DIR]
   mdtrace final         -event EVENT [-dir DIR] [-charts charts.R] [-preview]
+                        [-dashboard URL] [-edit EN_ID,ZH_ID]
   mdtrace check         -event EVENT [-dir DIR]
 
 EVENT is an event directory, or the name of one under DIR/events. It holds event.json

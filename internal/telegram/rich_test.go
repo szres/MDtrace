@@ -13,10 +13,11 @@ import (
 )
 
 type capturedRich struct {
-	path    string
-	chatID  string
-	message map[string]any
-	files   map[string]string
+	path      string
+	chatID    string
+	messageID string
+	message   map[string]any
+	files     map[string]string
 }
 
 func richServer(t *testing.T, got *capturedRich) *httptest.Server {
@@ -30,6 +31,7 @@ func richServer(t *testing.T, got *capturedRich) *httptest.Server {
 				t.Errorf("multipart: %v", err)
 			}
 			got.chatID = r.FormValue("chat_id")
+			got.messageID = r.FormValue("message_id")
 			raw = r.FormValue("rich_message")
 			for name, fh := range r.MultipartForm.File {
 				f, _ := fh[0].Open()
@@ -40,10 +42,11 @@ func richServer(t *testing.T, got *capturedRich) *httptest.Server {
 		} else {
 			var body struct {
 				ChatID      string          `json:"chat_id"`
+				MessageID   json.Number     `json:"message_id"`
 				RichMessage json.RawMessage `json:"rich_message"`
 			}
 			json.NewDecoder(r.Body).Decode(&body)
-			got.chatID, raw = body.ChatID, string(body.RichMessage)
+			got.chatID, got.messageID, raw = body.ChatID, body.MessageID.String(), string(body.RichMessage)
 		}
 		if err := json.Unmarshal([]byte(raw), &got.message); err != nil {
 			t.Errorf("rich_message is not JSON: %v", err)
@@ -117,6 +120,50 @@ func TestSendRichUploadsSlideshowPhotos(t *testing.T) {
 	} {
 		if !strings.Contains(string(encoded), want) {
 			t.Errorf("rich_message missing %s\n%s", want, encoded)
+		}
+	}
+}
+
+func TestRichLink(t *testing.T) {
+	var got capturedRich
+	srv := richServer(t, &got)
+	c, _ := NewClient(srv.Client(), srv.URL, "T", "42")
+	text := Join(Text("Data: "), Link(Bold(Text("dashboard")), "https://example.org/#event=a"))
+	if err := c.SendRich(context.Background(), []RichBlock{Paragraph{Text: text}}); err != nil {
+		t.Fatal(err)
+	}
+	encoded, _ := json.Marshal(got.message)
+	want := `{"text":["Data: ",{"text":{"text":"dashboard","type":"bold"},"type":"url","url":"https://example.org/#event=a"}],"type":"paragraph"}`
+	if !strings.Contains(string(encoded), want) {
+		t.Errorf("rich_message missing %s\n%s", want, encoded)
+	}
+}
+
+func TestEditRich(t *testing.T) {
+	var got capturedRich
+	srv := richServer(t, &got)
+	c, _ := NewClient(srv.Client(), srv.URL, "T", "-100")
+	ctx := context.Background()
+
+	if err := c.EditRich(ctx, 7, []RichBlock{Paragraph{Text: Text("new")}}); err != nil {
+		t.Fatal(err)
+	}
+	if got.path != "/botT/editMessageText" || got.chatID != "-100" || got.messageID != "7" || got.message == nil {
+		t.Fatalf("text edit: %+v", got)
+	}
+
+	photo := filepath.Join(t.TempDir(), "total.png")
+	os.WriteFile(photo, []byte("img"), 0o600)
+	if err := c.EditRich(ctx, 8, []RichBlock{Slideshow{Items: []Media{{Path: photo}}}}); err != nil {
+		t.Fatal(err)
+	}
+	if got.path != "/botT/editMessageText" || got.chatID != "-100" || got.messageID != "8" || got.files["media0"] != "img" {
+		t.Fatalf("media edit: %+v", got)
+	}
+
+	for _, id := range []int64{0, -3} {
+		if err := c.EditRich(ctx, id, []RichBlock{Paragraph{Text: Text("x")}}); err == nil {
+			t.Errorf("message ID %d accepted", id)
 		}
 	}
 }

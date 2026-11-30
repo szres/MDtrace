@@ -6,10 +6,12 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -64,6 +66,8 @@ type finalReport struct {
 	halfwayAt time.Time   // first run by which half of the final total was reached
 	weather   *finalWeather
 	preview   bool
+	slug      string
+	dashboard *url.URL // the public dashboard; nil leaves the link out
 }
 
 func buildFinalReport(rows []store.Row, hours []weather.Hour, names map[string]string, loc *time.Location) (finalReport, error) {
@@ -338,6 +342,20 @@ func (r finalReport) highlights(l lang) []string {
 	return lines
 }
 
+// dashboardLink is the dashboard opened on this event in language l, or "" without a dashboard.
+func (r finalReport) dashboardLink(l lang) string {
+	if r.dashboard == nil {
+		return ""
+	}
+	link := *r.dashboard
+	link.Fragment = url.Values{"event": {r.slug}, "lang": {l.code()}}.Encode()
+	return link.String()
+}
+
+func (r finalReport) dashboardLabel(l lang) string {
+	return l.pick("📊 Explore the data: ", "📊 浏览数据：")
+}
+
 func (r finalReport) footer(l lang) string {
 	text := l.pick("Source: Ingress Intel, sampled every 5 min.", "数据来源：Ingress Intel，每 5 分钟采样。")
 	if r.weather != nil {
@@ -360,6 +378,9 @@ func (r finalReport) plainText(l lang) string {
 	b.WriteByte('\n')
 	for _, m := range r.missions {
 		fmt.Fprintf(&b, "#%02d %s: %d · %.2f%%\n", m.order, m.name, m.completed, m.rating)
+	}
+	if link := r.dashboardLink(l); link != "" {
+		fmt.Fprintf(&b, "\n%s%s\n", r.dashboardLabel(l), link)
 	}
 	b.WriteString("\n" + r.footer(l))
 	return b.String()
@@ -405,19 +426,76 @@ func (r finalReport) richBlocks(l lang, charts []string) []telegram.RichBlock {
 		}
 		blocks = append(blocks, telegram.Slideshow{Items: items})
 	}
+	if link := r.dashboardLink(l); link != "" {
+		blocks = append(blocks, telegram.Paragraph{Text: telegram.Join(telegram.Text(r.dashboardLabel(l)),
+			telegram.Link(telegram.Bold(telegram.Text(l.pick("interactive dashboard", "交互式数据面板"))), link))})
+	}
 	return append(blocks, telegram.Footer{Text: telegram.Text(r.footer(l))})
 }
 
+// parseDashboardURL accepts an absolute http(s) URL without a fragment; the fragment selects the
+// event and language.
+func parseDashboardURL(raw string) (*url.URL, error) {
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.Fragment != "" {
+		return nil, fmt.Errorf("-dashboard %q must be an http(s) URL without a #fragment", raw)
+	}
+	return u, nil
+}
+
+// parseMessageIDs reads one positive message ID per language, comma-separated, English first.
+func parseMessageIDs(raw string, languages []lang) ([]int64, error) {
+	parts := strings.Split(raw, ",")
+	if len(parts) != len(languages) {
+		return nil, fmt.Errorf("-edit %q needs %d message IDs (English, Chinese)", raw, len(languages))
+	}
+	ids := make([]int64, len(parts))
+	for i, p := range parts {
+		id, err := strconv.ParseInt(strings.TrimSpace(p), 10, 64)
+		if err != nil || id <= 0 {
+			return nil, fmt.Errorf("-edit: %q is not a message ID", p)
+		}
+		ids[i] = id
+	}
+	return ids, nil
+}
+
 // runFinal sends the end-of-event summary. It is run by scripts/stop.sh when collection ends;
-// -preview sends it to the private chat only, marked as a preview.
+// -preview sends it to the private chat only, marked as a preview, and -edit replaces the
+// summary already posted in the channel.
 func runFinal(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("final", flag.ContinueOnError)
 	flags := addEventFlags(fs)
 	chartsScript := fs.String("charts", "", "path to charts.R; when set, the summary includes the replay and charts")
 	rscript := fs.String("rscript", "Rscript", "Rscript executable used to render charts")
 	preview := fs.Bool("preview", false, "send to the private chat only, marked as a preview")
+	dashboard := fs.String("dashboard", "", "dashboard URL to link to, once the event's dataset is published")
+	edit := fs.String("edit", "", "edit the channel messages `EN_ID,ZH_ID` instead of sending new ones")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	languages := []lang{english, chinese}
+	var dashboardURL *url.URL
+	if *dashboard != "" {
+		u, err := parseDashboardURL(*dashboard)
+		if err != nil {
+			return err
+		}
+		dashboardURL = u
+	}
+	var editIDs []int64
+	if *edit != "" {
+		if *preview {
+			return errors.New("-edit and -preview cannot be combined")
+		}
+		if *chartsScript == "" {
+			return errors.New("-edit needs -charts, or the edited posts lose their replay and charts")
+		}
+		ids, err := parseMessageIDs(*edit, languages)
+		if err != nil {
+			return err
+		}
+		editIDs = ids
 	}
 	ev, list, err := loadEventMissions(flags)
 	if err != nil {
@@ -426,6 +504,9 @@ func runFinal(ctx context.Context, args []string) error {
 	chat, channel, err := loadTelegram(*flags.dir)
 	if err != nil {
 		return err
+	}
+	if editIDs != nil && channel == nil {
+		return errors.New("-edit needs TELEGRAM_CHANNEL_ID in telegram.env")
 	}
 	db, err := store.Open(ev.Path("mdtrace.db"))
 	if err != nil {
@@ -447,10 +528,11 @@ func runFinal(ctx context.Context, args []string) error {
 	}
 	report.name = ev.Name
 	report.preview = *preview
+	report.slug = ev.Slug
+	report.dashboard = dashboardURL
 
 	// Each language gets its own chart set, with all chart text in that language. A failed set only
 	// drops the charts from that language's message.
-	languages := []lang{english, chinese}
 	var errs []error
 	charts := make(map[lang][]string, len(languages))
 	if *chartsScript != "" {
@@ -472,6 +554,20 @@ func runFinal(ctx context.Context, args []string) error {
 				errs = append(errs, fmt.Errorf("save %s final charts: %w", l.code(), err))
 			}
 		}
+	}
+
+	if editIDs != nil {
+		// An edit keeps the posts' places in the channel; a failed chart set would drop the media
+		// from the post, so it stops the edit instead.
+		if len(errs) > 0 {
+			return errors.Join(errs...)
+		}
+		for i, l := range languages {
+			if err := channel.EditRich(ctx, editIDs[i], report.richBlocks(l, charts[l])); err != nil {
+				errs = append(errs, fmt.Errorf("edit %s message %d: %w", l.code(), editIDs[i], err))
+			}
+		}
+		return errors.Join(errs...)
 	}
 
 	// One complete message per language, so either can be forwarded on its own.

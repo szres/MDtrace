@@ -165,7 +165,7 @@ chart set, with all chart text in that language (`charts.R --lang zh`), and cont
 - totals and the event span
 - highlights: most/fewest completions, highest/lowest rating, quickest/longest runs, busiest hour,
   halfway point, weather
-- every mission's completions, rating, and rating change since its first rating
+- every mission's completions and rating
 
 Its slideshow starts with `event_anim.mp4`, a replay of the whole Mission Day: one frame per
 10 min, with the heat trail of the past hour, completions and rating per mission, an hourly
@@ -173,6 +173,13 @@ timeline, and temperature and rain. Whole-event charts follow.
 
 Copies are saved in `events/<slug>/final/`, with the Chinese set in `final/zh/`. `-preview` sends
 the summary to the private chat only, marked as a preview.
+
+`-dashboard URL` adds a link to the dashboard, opened on the event in the message's language. The
+scheduled stop leaves it out, because the event's dataset is published afterwards. Once it is,
+`-edit EN_ID,ZH_ID` (with `-charts`) rewrites the two channel posts in place, for example:
+
+    mdtrace final -event <slug> -charts charts.R -edit 120,121 \
+      -dashboard https://szres.github.io/MDtrace-Data/
 
 ## Telegram
 

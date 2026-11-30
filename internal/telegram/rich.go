@@ -9,6 +9,7 @@ import (
 	"mime/multipart"
 	"os"
 	"path/filepath"
+	"strconv"
 )
 
 // Rich message limits from the Bot API "Rich Message Limits" section.
@@ -25,6 +26,11 @@ func Text(s string) RichText { return RichText{value: s} }
 
 func Bold(t RichText) RichText {
 	return RichText{value: map[string]any{"type": "bold", "text": t.value}}
+}
+
+// Link makes t a link to url.
+func Link(t RichText, url string) RichText {
+	return RichText{value: map[string]any{"type": "url", "text": t.value, "url": url}}
 }
 
 func Join(parts ...RichText) RichText {
@@ -166,6 +172,21 @@ func (a *attachments) add(path string) (string, error) {
 
 // SendRich sends a rich message built from blocks; photos are uploaded in the same request.
 func (c *Client) SendRich(ctx context.Context, blocks []RichBlock) error {
+	return c.postRich(ctx, "sendRichMessage", 0, blocks)
+}
+
+// EditRich replaces the content of an earlier message in the client's chat with a rich message.
+// Media are uploaded again, as for SendRich.
+func (c *Client) EditRich(ctx context.Context, messageID int64, blocks []RichBlock) error {
+	if messageID <= 0 {
+		return fmt.Errorf("telegram: message ID %d is not positive", messageID)
+	}
+	return c.postRich(ctx, "editMessageText", messageID, blocks)
+}
+
+// postRich calls method with the client's chat and the encoded blocks, and with messageID when it
+// is not zero.
+func (c *Client) postRich(ctx context.Context, method string, messageID int64, blocks []RichBlock) error {
 	if len(blocks) == 0 {
 		return fmt.Errorf("telegram: rich message has no blocks")
 	}
@@ -187,20 +208,27 @@ func (c *Client) SendRich(ctx context.Context, blocks []RichBlock) error {
 	}
 
 	if len(files.paths) == 0 {
-		payload, err := json.Marshal(map[string]any{"chat_id": c.chatID, "rich_message": json.RawMessage(message)})
+		fields := map[string]any{"chat_id": c.chatID, "rich_message": json.RawMessage(message)}
+		if messageID != 0 {
+			fields["message_id"] = messageID
+		}
+		payload, err := json.Marshal(fields)
 		if err != nil {
 			return err
 		}
-		return c.call(ctx, "sendRichMessage", bytes.NewReader(payload), "application/json")
+		return c.call(ctx, method, bytes.NewReader(payload), "application/json")
 	}
 
 	var body bytes.Buffer
 	form := multipart.NewWriter(&body)
-	if err := form.WriteField("chat_id", c.chatID); err != nil {
-		return err
+	fields := [][2]string{{"chat_id", c.chatID}, {"rich_message", string(message)}}
+	if messageID != 0 {
+		fields = append(fields, [2]string{"message_id", strconv.FormatInt(messageID, 10)})
 	}
-	if err := form.WriteField("rich_message", string(message)); err != nil {
-		return err
+	for _, f := range fields {
+		if err := form.WriteField(f[0], f[1]); err != nil {
+			return err
+		}
 	}
 	for i, path := range files.paths {
 		if err := attachFile(form, files.names[i], path); err != nil {
@@ -210,7 +238,7 @@ func (c *Client) SendRich(ctx context.Context, blocks []RichBlock) error {
 	if err := form.Close(); err != nil {
 		return err
 	}
-	return c.call(ctx, "sendRichMessage", &body, form.FormDataContentType())
+	return c.call(ctx, method, &body, form.FormDataContentType())
 }
 
 // countBlocks counts blocks the way the limit does: nested blocks and table rows included.

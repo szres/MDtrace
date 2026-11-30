@@ -45,7 +45,8 @@ func (r *recordingSender) SendRich(_ context.Context, blocks []telegram.RichBloc
 	return nil
 }
 
-// flatten renders rich blocks as lines of text; table rows become "cell|cell|...".
+// flatten renders rich blocks as lines of text; table rows become "cell|cell|..." and links
+// "[text](url)".
 func flatten(blocks []telegram.RichBlock) string {
 	var lines []string
 	for _, b := range blocks {
@@ -97,6 +98,9 @@ func richString(t telegram.RichText) string {
 			}
 			return b.String()
 		case map[string]any:
+			if url, ok := v["url"].(string); ok {
+				return "[" + walk(v["text"]) + "](" + url + ")"
+			}
 			return walk(v["text"])
 		}
 		return ""

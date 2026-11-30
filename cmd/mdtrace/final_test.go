@@ -114,6 +114,29 @@ func TestBuildFinalReport(t *testing.T) {
 			}
 		}
 	}
+	if r.dashboardLink(english) != "" || strings.Contains(r.plainText(english), "Explore the data") {
+		t.Error("summary links to a dashboard that was not given")
+	}
+	r.slug = "md2026-zhuhai"
+	r.dashboard, err = parseDashboardURL("https://example.org/data/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for l, link := range map[lang]string{
+		english: "https://example.org/data/#event=md2026-zhuhai&lang=en",
+		chinese: "https://example.org/data/#event=md2026-zhuhai&lang=zh",
+	} {
+		if got := r.dashboardLink(l); got != link {
+			t.Errorf("lang %d dashboard link = %q, want %q", l, got, link)
+		}
+		if msg := flatten(r.richBlocks(l, nil)); !strings.Contains(msg, r.dashboardLabel(l)+"["+l.pick("interactive dashboard", "交互式数据面板")+"]("+link+")") {
+			t.Errorf("lang %d rich summary has no link to %s:\n%s", l, link, msg)
+		}
+		if plain := r.plainText(l); !strings.Contains(plain, r.dashboardLabel(l)+link+"\n") {
+			t.Errorf("lang %d plain summary has no link to %s:\n%s", l, link, plain)
+		}
+	}
+
 	r.preview = true
 	for l, wants := range map[lang][]string{
 		english: {"final summary (preview)", "#02 MD b.1c: 6 · 60.00%\n", "🔥 Busiest hour"},
@@ -124,6 +147,30 @@ func TestBuildFinalReport(t *testing.T) {
 			if !strings.Contains(plain, want) {
 				t.Errorf("lang %d plain summary missing %q:\n%s", l, want, plain)
 			}
+		}
+	}
+}
+
+func TestParseDashboardURL(t *testing.T) {
+	if _, err := parseDashboardURL("https://example.org/data/"); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"example.org/data", "ftp://example.org/", "https:///data", "https://example.org/#event=x", "://"} {
+		if _, err := parseDashboardURL(bad); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+}
+
+func TestParseMessageIDs(t *testing.T) {
+	languages := []lang{english, chinese}
+	ids, err := parseMessageIDs("41, 42", languages)
+	if err != nil || len(ids) != 2 || ids[0] != 41 || ids[1] != 42 {
+		t.Fatalf("ids = %v, %v", ids, err)
+	}
+	for _, bad := range []string{"", "41", "41,42,43", "41,x", "0,42", "41,-2"} {
+		if _, err := parseMessageIDs(bad, languages); err == nil {
+			t.Errorf("%q accepted", bad)
 		}
 	}
 }
