@@ -1,0 +1,223 @@
+{
+  "kind": "mission-links",
+  "reviewed": true,
+  "exportedAt": "2026-12-04T08:25:50.303Z",
+  "missions": [
+    {
+      "order": 1,
+      "displayName": "南越王宫",
+      "title": "MD 2026: 广州，南越王宫",
+      "missionGuid": "945b8217bf174d4bae760abb2f115f17.1c",
+      "intelUrl": "https://intel.ingress.com/mission/945b8217bf174d4bae760abb2f115f17.1c",
+      "missionUrl": "https://link.ingress.com/mission/945b8217bf174d4bae760abb2f115f17.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/2jHirk-LrFZhN1H_zFqv6yoNVDJmfc6-RyKATEYQeaPGXz3zxfTZY-2xA8KSyPu3Xx0CcDAEVgKT_fXaHtXs8cH95JIOobpdKQ"
+    },
+    {
+      "order": 2,
+      "displayName": "大佛寺",
+      "title": "MD 2026: 广州，大佛寺",
+      "missionGuid": "72cfb20bbb79467da8d51e4660bcf7fc.1c",
+      "intelUrl": "https://intel.ingress.com/mission/72cfb20bbb79467da8d51e4660bcf7fc.1c",
+      "missionUrl": "https://link.ingress.com/mission/72cfb20bbb79467da8d51e4660bcf7fc.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/6cqyjwzCLVh6IYjuQsGyCjNYRB8DNXj4MNsk2ZCCcz0IzIzFomL9o8ePAwNy_h2kvdFG-FoGYbncbng9Q7xEq1GdTPOQKW4j"
+    },
+    {
+      "order": 3,
+      "displayName": "古道遗址",
+      "title": "MD 2026: 广州，古道遗址",
+      "missionGuid": "c61a8615593a4bf588a89a992b24a111.1c",
+      "intelUrl": "https://intel.ingress.com/mission/c61a8615593a4bf588a89a992b24a111.1c",
+      "missionUrl": "https://link.ingress.com/mission/c61a8615593a4bf588a89a992b24a111.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/p3ISuKD17qLeJ1PZhvfs8cQ06xPlMWESIld6OyrMOGbJ35Mib_hYQVe32zfkMyqgA7rIXrZ3NUeu56ki75ImaZs-S9ItQGm4V10"
+    },
+    {
+      "order": 4,
+      "displayName": "五仙观",
+      "title": "MD 2026: 广州，五仙观",
+      "missionGuid": "40d93968538e47adb47aa478b9f20484.1c",
+      "intelUrl": "https://intel.ingress.com/mission/40d93968538e47adb47aa478b9f20484.1c",
+      "missionUrl": "https://link.ingress.com/mission/40d93968538e47adb47aa478b9f20484.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/W9pxWLw1KmS792XZ3COV0fxl3IlrcalDXFP7IuXweX9pL_UVfzfOx5E0jOx3cpeQtNVd25mvI3BizovlBZseVh_YZYDi9o6aW3M"
+    },
+    {
+      "order": 5,
+      "displayName": "天字码头",
+      "title": "MD 2026: 广州，天字码头",
+      "missionGuid": "4d223649c35d48b3833787b572a75d21.1c",
+      "intelUrl": "https://intel.ingress.com/mission/4d223649c35d48b3833787b572a75d21.1c",
+      "missionUrl": "https://link.ingress.com/mission/4d223649c35d48b3833787b572a75d21.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/47Eardg8bWmfhUVB1x1Q66u0KTB4eqSIspoccZ8SHPx9-ujN6c35G3AqjLrh73Eut3PzD3VvSGcrjhGn8Ll3mlB3ht81CooaQw"
+    },
+    {
+      "order": 6,
+      "displayName": "解放纪念像",
+      "title": "MD 2026: 广州，解放纪念像",
+      "missionGuid": "d155db39964e4572bb30750590c1f79f.1c",
+      "intelUrl": "https://intel.ingress.com/mission/d155db39964e4572bb30750590c1f79f.1c",
+      "missionUrl": "https://link.ingress.com/mission/d155db39964e4572bb30750590c1f79f.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/Tuy3JW2KxjVht96IY33lMq9bsqgKIv6LbCcMH4x6wo4OuEVAmLiR7E-zIoBTtknPEWf01AZPRgYa_zt2oceV-8i3HPveF6hJDs8"
+    },
+    {
+      "order": 7,
+      "displayName": "明远楼",
+      "title": "MD 2026: 广州，明远楼",
+      "missionGuid": "af4ef3d43c0141f7a98d65bda6e29c3d.1c",
+      "intelUrl": "https://intel.ingress.com/mission/af4ef3d43c0141f7a98d65bda6e29c3d.1c",
+      "missionUrl": "https://link.ingress.com/mission/af4ef3d43c0141f7a98d65bda6e29c3d.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/K0kYYWJ4NLKBTixQB79rV1rZjC5vpMFnyMekZ2Tp-XphAV_A9v3k5PQ5Olzgu-MxlFX4vzoZjCn5jZo5q0wuVdtd__CmfLbA7jA"
+    },
+    {
+      "order": 8,
+      "displayName": "光孝寺",
+      "title": "MD 2026: 广州，光孝寺",
+      "missionGuid": "aef8c673ffdd4958a41f7247412b24d1.1c",
+      "intelUrl": "https://intel.ingress.com/mission/aef8c673ffdd4958a41f7247412b24d1.1c",
+      "missionUrl": "https://link.ingress.com/mission/aef8c673ffdd4958a41f7247412b24d1.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/LAAIGhmfT10VeNi93WqgP7uF5F88ZKv4O4NQMnP46Sp17lpCY7cCj2CEnDk3_zatpqDSJ88ey8dsjMw3yaNfZRWnHp6ZDyoMaQ"
+    },
+    {
+      "order": 9,
+      "displayName": "陈家祠",
+      "title": "MD 2026: 广州，陈家祠",
+      "missionGuid": "50e370a1f49f4fbcac8bc94aa4b61e3c.1c",
+      "intelUrl": "https://intel.ingress.com/mission/50e370a1f49f4fbcac8bc94aa4b61e3c.1c",
+      "missionUrl": "https://link.ingress.com/mission/50e370a1f49f4fbcac8bc94aa4b61e3c.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/GrsrjIPlhIhe2JuIySVbrJmkz_uqtJx6_d6Go8IZNwssy0yvNXfsLLkcVaQu2ZXyvlilYbYj06HzO2muybNfQccLcvgGbO6S0nU"
+    },
+    {
+      "order": 10,
+      "displayName": "广州古城墙",
+      "title": "MD 2026: 广州，广州古城墙",
+      "missionGuid": "8536e3490485459690bf849d2deb40a5.1c",
+      "intelUrl": "https://intel.ingress.com/mission/8536e3490485459690bf849d2deb40a5.1c",
+      "missionUrl": "https://link.ingress.com/mission/8536e3490485459690bf849d2deb40a5.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/W7E1LYLIU6GKKCDtCM2MXkWYL6H3bpTSKxYxI8aj-BwEln_IqW4zVlhopEUg_2ljMyBygu9rqfIF5unncmqGRWIVPZlU5kRSGQ"
+    },
+    {
+      "order": 11,
+      "displayName": "永庆坊",
+      "title": "MD 2026: 广州，永庆坊",
+      "missionGuid": "5d6243f83e9840c28155c1b9a9b55c4a.1c",
+      "intelUrl": "https://intel.ingress.com/mission/5d6243f83e9840c28155c1b9a9b55c4a.1c",
+      "missionUrl": "https://link.ingress.com/mission/5d6243f83e9840c28155c1b9a9b55c4a.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/-8V3YSjIb-89_3vpYkX5QfARmMclGG28XbBmGHNMAIoo5AnMs_ZJyOzVAmqn7j1WcBJ7EoqmNBxD5w0BoF1ZtNGTqs_rnzY3lQ"
+    },
+    {
+      "order": 12,
+      "displayName": "十三行",
+      "title": "MD 2026: 广州，十三行",
+      "missionGuid": "a85a38df343a4ced9efde8a0ae7573f2.1c",
+      "intelUrl": "https://intel.ingress.com/mission/a85a38df343a4ced9efde8a0ae7573f2.1c",
+      "missionUrl": "https://link.ingress.com/mission/a85a38df343a4ced9efde8a0ae7573f2.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/AErgUnuKtHRVAMbOdk6bvJeabwvmkd5xcCbvxlOc3DPvOLwklrMWpnNvSSOW7_pEa3CuEir-XE7YwMfo5aXuAmGzkfgz1oy6"
+    },
+    {
+      "order": 13,
+      "displayName": "中信大厦",
+      "title": "MD 2026: 广州，中信大厦",
+      "missionGuid": "a220cb4696ba424b9c46169aa1eb9c42.1c",
+      "intelUrl": "https://intel.ingress.com/mission/a220cb4696ba424b9c46169aa1eb9c42.1c",
+      "missionUrl": "https://link.ingress.com/mission/a220cb4696ba424b9c46169aa1eb9c42.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/d-NBT3cSovanwlhn6Gi-sJWTDXzmkv0rNtI-6OJXNt1cwxsR3_Pza-yz6FegM2iA0N5TKIKiLEOT2PudcBk_uxbuszMzoiKYnJI"
+    },
+    {
+      "order": 14,
+      "displayName": "天环广场",
+      "title": "MD 2026: 广州，天环广场",
+      "missionGuid": "7569d2905160473d8e1aed1e60e5ede1.1c",
+      "intelUrl": "https://intel.ingress.com/mission/7569d2905160473d8e1aed1e60e5ede1.1c",
+      "missionUrl": "https://link.ingress.com/mission/7569d2905160473d8e1aed1e60e5ede1.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/uvO3ZabVGtXxj_cwcmxdFQQnRAlkAuLiyZJ9iPcxBAm5cDZDADMpKp5h3244WbB8fVicK4YQj6UfvpnKos7cP2wAlLw0eIhCESs"
+    },
+    {
+      "order": 15,
+      "displayName": "广州大剧院",
+      "title": "MD 2026: 广州，广州大剧院",
+      "missionGuid": "21863ab55bbe4c60b60772ade192add2.1c",
+      "intelUrl": "https://intel.ingress.com/mission/21863ab55bbe4c60b60772ade192add2.1c",
+      "missionUrl": "https://link.ingress.com/mission/21863ab55bbe4c60b60772ade192add2.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/OmMt7R1KN3wVrgnDQ8oD0qFO0SeGsAJEcJUrAebXNy1PB4-5G4pj-E08xC4_QOGrxMHbSQ5e3p4jFJELm2Mo9S2qlt_hsVpEkg"
+    },
+    {
+      "order": 16,
+      "displayName": "广州图书馆",
+      "title": "MD 2026: 广州，广州图书馆",
+      "missionGuid": "fd56f9209c3a46688169a9975c423fec.1c",
+      "intelUrl": "https://intel.ingress.com/mission/fd56f9209c3a46688169a9975c423fec.1c",
+      "missionUrl": "https://link.ingress.com/mission/fd56f9209c3a46688169a9975c423fec.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/Y7qiiTsN2g0tn9KaYZPPRjJ2Ik33z_DpQo4fRP3gHCS1qVwKjsKpK9HrY_j9o-HuelHvf7JCWWo8E0T5g7GHWF-slEXjUQL2HQ"
+    },
+    {
+      "order": 17,
+      "displayName": "海心桥",
+      "title": "MD 2026: 广州，海心桥",
+      "missionGuid": "e68c397619924c21b0ec48ec16d17b38.1c",
+      "intelUrl": "https://intel.ingress.com/mission/e68c397619924c21b0ec48ec16d17b38.1c",
+      "missionUrl": "https://link.ingress.com/mission/e68c397619924c21b0ec48ec16d17b38.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/sjbB1cLRYsQuBmGa9SRx1TgP_scMRADQrEVzmKw7rXiCC83eeRmYFBOVsCzgCNA-1PpsMZVuM8LDNZXuLb7Ogg_dHbN7Wq8yiQ"
+    },
+    {
+      "order": 18,
+      "displayName": "广州塔",
+      "title": "MD 2026: 广州，广州塔",
+      "missionGuid": "cab892477eba4d1b9c88409d39490aec.1c",
+      "intelUrl": "https://intel.ingress.com/mission/cab892477eba4d1b9c88409d39490aec.1c",
+      "missionUrl": "https://link.ingress.com/mission/cab892477eba4d1b9c88409d39490aec.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/LDXUW_pwZQJo4CNo7vLLWcaID4oRQVNsLrDhUNyebbXcanprT9Mpe2oBOqDyG_eLzLUiFryeWARuMH4J7ep8ev6_c7viWmtvjg"
+    },
+    {
+      "order": 19,
+      "displayName": "珠影星光城",
+      "title": "MD 2026: 广州，珠影星光城",
+      "missionGuid": "170bd0c1e50b43eea60bee4ea9a61d7f.1c",
+      "intelUrl": "https://intel.ingress.com/mission/170bd0c1e50b43eea60bee4ea9a61d7f.1c",
+      "missionUrl": "https://link.ingress.com/mission/170bd0c1e50b43eea60bee4ea9a61d7f.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/sj8pNbJ9asmTIki0KJ1Z_2ySb4Il2m6wwN9XDTRqcMvX7ssH53Uo2WmBQ0_HK6V1d1w5bQX6FI5VAFxy0Qzt6P89f5JC7_4VFJo"
+    },
+    {
+      "order": 20,
+      "displayName": "白云宾馆",
+      "title": "MD 2026: 广州，白云宾馆",
+      "missionGuid": "169f93374ebb4f2cb2e164730a1c05ca.1c",
+      "intelUrl": "https://intel.ingress.com/mission/169f93374ebb4f2cb2e164730a1c05ca.1c",
+      "missionUrl": "https://link.ingress.com/mission/169f93374ebb4f2cb2e164730a1c05ca.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/ZSDGyVzI3HWbbaCCpDoCXKXDfGK7wfjoY3wtYEe5Axtwm2bZKd9z6OwjdQutePh3H9u9P6wIwk8sJaI918yCa8805Sx9E16CYjU"
+    },
+    {
+      "order": 21,
+      "displayName": "花园酒店",
+      "title": "MD 2026: 广州，花园酒店",
+      "missionGuid": "44fd171e5488411fbb19cab9410bb969.1c",
+      "intelUrl": "https://intel.ingress.com/mission/44fd171e5488411fbb19cab9410bb969.1c",
+      "missionUrl": "https://link.ingress.com/mission/44fd171e5488411fbb19cab9410bb969.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/JXJuSRb6IggLAhobFprGuAFL9PkGP6uA3MiWzIx0MHPfCDEcKYq0et-19eyhOXkagnqUWVr7Yazjz9S_7sl32W6BUizHdnVV2w"
+    },
+    {
+      "order": 22,
+      "displayName": "爱群大厦",
+      "title": "MD 2026: 广州，爱群大厦",
+      "missionGuid": "9cdaa0600f944babaf7b2ee089e6303c.1c",
+      "intelUrl": "https://intel.ingress.com/mission/9cdaa0600f944babaf7b2ee089e6303c.1c",
+      "missionUrl": "https://link.ingress.com/mission/9cdaa0600f944babaf7b2ee089e6303c.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/2hj87EPVUW1HWmBS3LL0EpYzHSQ89MGgt30BukC1VsTAtpWGpM8IK1PQYn3mbg3FSnfGoOH0qwH1Vlcaayg1xWaoNhR8C5PP"
+    },
+    {
+      "order": 23,
+      "displayName": "白天鹅宾馆",
+      "title": "MD 2026: 广州，白天鹅宾馆",
+      "missionGuid": "ff43ddd71b1f4b9bbe9a8248592c6952.1c",
+      "intelUrl": "https://intel.ingress.com/mission/ff43ddd71b1f4b9bbe9a8248592c6952.1c",
+      "missionUrl": "https://link.ingress.com/mission/ff43ddd71b1f4b9bbe9a8248592c6952.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/vb6YMM42l0iXKDXIQmc6_jxvaukMTG4Q84yxUmIEtHxzYL9SEo1zexl093wvqUL77UK6b11k-D0b1a6nAX8kpGIxi1ytGN7z"
+    },
+    {
+      "order": 24,
+      "displayName": "广州火车站",
+      "title": "MD 2026: 广州，广州火车站",
+      "missionGuid": "7752914720ba436f9a0cb6d5187145a3.1c",
+      "intelUrl": "https://intel.ingress.com/mission/7752914720ba436f9a0cb6d5187145a3.1c",
+      "missionUrl": "https://link.ingress.com/mission/7752914720ba436f9a0cb6d5187145a3.1c",
+      "imageUrl": "https://lh3.googleusercontent.com/0r7b1Y5pr8yyVOSfZOmh4Xk4Ji_bzImvoYsvZj4tqJl2jtMeazuF23tLOIkax4xr5wIL-xSEJwxIg-S9ophzdJuHt5qqAO-W"
+    }
+  ]
+}

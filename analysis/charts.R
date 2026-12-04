@@ -167,7 +167,8 @@ describe_condition <- function(code) {
 }
 
 raw <- read.csv(csv_path, fileEncoding = "UTF-8-BOM", stringsAsFactors = FALSE)
-required <- c("run_id", "run_started_at", "mission_order", "mission_guid", "title", "completed_count", "completed_delta", "rating_percent")
+required <- c("run_id", "run_started_at", "mission_order", "mission_guid", "title", "completed_count", "completed_delta",
+              "rating_percent", "average_duration_ms")
 missing <- setdiff(required, names(raw))
 if (length(missing) > 0) {
   stop("export is missing columns: ", paste(missing, collapse = ", "), call. = FALSE)
@@ -199,6 +200,33 @@ if (is.finite(first_activity)) {
 if (nrow(snapshots) == 0) {
   stop("no snapshots left to plot", call. = FALSE)
 }
+
+# Intel serves each mission's counters from a cache that refreshes about once an hour, so the raw
+# 5-minute readings form a staircase. Lines are drawn through refresh points instead: the first
+# reading and every reading where any of the mission's counters changed. A gap of more than one and
+# a half periods between two changes held a refresh that changed nothing, so the reading one period
+# before the later change keeps the old value; for the same reason a mission's last reading is kept
+# once its counters have been still that long.
+refresh_period <- 60 * 60
+refresh_gap <- 1.5 * refresh_period
+is_refresh_point <- function(t, key) {
+  n <- length(t)
+  keep <- c(TRUE, key[-1] != key[-n])
+  changes <- which(keep)
+  for (m in seq_along(changes)[-1]) {
+    if (t[changes[m]] - t[changes[m - 1]] >= refresh_gap) {
+      keep[findInterval(t[changes[m]] - refresh_period, t)] <- TRUE
+    }
+  }
+  if (t[n] - t[max(which(keep))] >= refresh_gap) keep[n] <- TRUE
+  keep
+}
+refresh_points <- snapshots |>
+  group_by(mission_guid) |>
+  arrange(time, .by_group = TRUE) |>
+  filter(is_refresh_point(as.numeric(time), paste(completed_count, rating_percent, average_duration_ms))) |>
+  ungroup()
+
 span_hours <- as.numeric(difftime(max(snapshots$time), min(snapshots$time), units = "hours"))
 time_breaks <- if (span_hours > 12) "3 hours" else if (span_hours > 4) "1 hour" else "30 min"
 time_scale <- scale_x_datetime(date_breaks = time_breaks, date_labels = "%H:%M", timezone = tz,
@@ -251,10 +279,22 @@ bin_start <- function(time) {
 
 # 1. Total completions across all missions, with the new completions per hour underneath
 #    (two measures, two panels on a shared time axis).
-total <- snapshots |>
+#    The total sums each mission's refresh-point line, read at every complete run; after a mission's
+#    last refresh point its value carries forward, so the final total is the sum of the latest counts.
+total_x <- snapshots |>
   group_by(run_id) |>
-  summarise(time = min(time), completed = sum(completed_count), missions = n(), .groups = "drop") |>
-  filter(missions == max(missions))
+  summarise(time = min(time), missions = n(), .groups = "drop") |>
+  filter(missions == max(missions)) |>
+  pull(time) |>
+  as.numeric()
+total <- refresh_points |>
+  group_by(mission_guid) |>
+  reframe(t = total_x,
+          completed = if (n() == 1) rep(completed_count, length(total_x))
+                      else approx(as.numeric(time), completed_count, xout = total_x, rule = 2)$y) |>
+  group_by(t) |>
+  summarise(completed = round(sum(completed)), .groups = "drop") |>
+  mutate(time = as.POSIXct(t, origin = "1970-01-01", tz = tz))
 # The newest bin is still filling up, so it is drawn lighter.
 hourly <- snapshots |>
   mutate(bin = bin_start(time)) |>
@@ -304,8 +344,8 @@ if (!is.na(weather_path)) {
 panels <- list(p_total, p_hourly)
 heights <- c(3, 2)
 hourly_position <- if (is.null(weather_hours)) tr("bottom", "下") else tr("middle", "中")
-subtitle <- sprintf(tr("Top: sum of unique completions over all %d missions · %s: completions added per hour (light bar = hour in progress)",
-                       "上：全部 %d 个任务的独立完成数总和 · %s：每小时新增完成数（浅色柱 = 进行中的小时）"),
+subtitle <- sprintf(tr("Top: sum of unique completions over all %d missions, joining Intel's hourly refreshes · %s: completions added per hour (light bar = hour in progress)",
+                       "上：全部 %d 个任务的独立完成数总和，按 Intel 每小时的刷新点连线 · %s：每小时新增完成数（浅色柱 = 进行中的小时）"),
                     length(mission_levels), hourly_position)
 if (!is.null(weather_hours)) {
   rain <- weather_hours |> filter(precipitation_amount > 0)
@@ -339,14 +379,14 @@ p_total_combo <- patchwork::wrap_plots(panels, ncol = 1, heights = heights) +
 save_png(p_total_combo, "total.png", 10, if (is.null(weather_hours)) 6.5 else 7.8)
 
 # 2. Cumulative completions per mission, shared y so missions compare honestly.
-p_completions <- ggplot(snapshots, aes(time, completed_count)) +
+p_completions <- ggplot(refresh_points, aes(time, completed_count)) +
   geom_line(colour = series_blue, linewidth = 0.7) +
   facet_wrap(~label, ncol = 6) +
   facet_time_scale +
   scale_y_continuous(labels = comma, limits = c(0, NA), expand = expansion(mult = c(0, 0.08))) +
   labs(title = tr("Completions per mission", "各任务累计完成数"),
-       subtitle = tr("Cumulative unique completions; all panels share the same scale",
-                     "累计独立完成数；所有小图使用同一刻度"),
+       subtitle = tr("Cumulative unique completions, joining Intel's hourly refreshes; all panels share the same scale",
+                     "累计独立完成数，按 Intel 每小时的刷新点连线；所有小图使用同一刻度"),
        x = NULL, y = tr("Completions", "完成数"), caption = caption) +
   theme_md +
   theme(panel.spacing = unit(10, "pt"), axis.text.x = element_text(angle = 0))
@@ -373,7 +413,7 @@ save_png(p_pace, "pace.png", 12, 6.5)
 
 # 4. Ratings. Intel reports 0% until a mission's first rating arrives, so each mission's leading
 # zeros mean "not rated yet" and are dropped; later zeros are real and kept.
-ratings <- snapshots |>
+ratings <- refresh_points |>
   group_by(label) |>
   arrange(time, .by_group = TRUE) |>
   filter(cumany(rating_percent > 0)) |>
@@ -385,8 +425,8 @@ if (nrow(ratings) > 0) {
     facet_time_scale +
     scale_y_continuous(limits = c(0, 100), breaks = c(0, 50, 100), labels = function(x) paste0(x, "%")) +
     labs(title = tr("Rating per mission", "各任务评分"),
-         subtitle = tr("Share of positive ratings on Intel, from each mission's first rating",
-                       "Intel 上的好评比例，从各任务的首个评分开始"),
+         subtitle = tr("Share of positive ratings on Intel, from each mission's first rating, joining Intel's hourly refreshes",
+                       "Intel 上的好评比例，从各任务的首个评分开始，按 Intel 每小时的刷新点连线"),
          x = NULL, y = tr("Rating", "评分"), caption = caption) +
     theme_md +
     theme(panel.spacing = unit(10, "pt"))

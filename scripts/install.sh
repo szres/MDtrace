@@ -41,6 +41,7 @@ if [ "$src" != "$event" ]; then
   if [ -d "$src/geo" ]; then
     mkdir -p "$event/geo"
     cp "$src/geo/routes.json" "$src/geo/coastline.json" "$event/geo/"
+    if [ -f "$src/geo/roads.json" ]; then cp "$src/geo/roads.json" "$event/geo/"; fi
   fi
 fi
 cp analysis/charts.R "$config_dir/charts.R"
