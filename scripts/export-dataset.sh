@@ -81,7 +81,7 @@ has_geo=false
 [ -d "$stage/geo" ] && has_geo=true
 jq --slurpfile ev "$event/event.json" --slurpfile missions "$event/missions.json" \
   --arg start "$start" --arg end "$end" --argjson geo "$has_geo" '
-  (($ev[0] | {slug, name, timezone})
+  (($ev[0] | {slug, name, timezone} + (if .missionDay then {missionDay} else {} end))
     + {start: $start, end: $end, missions: ($missions[0].missions | length), geo: $geo}) as $entry
   | .events = ([.events[] | select(.slug != $entry.slug)] + [$entry] | sort_by(.start) | reverse)
 ' "$index" > "$work/events.json"

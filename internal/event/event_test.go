@@ -11,6 +11,7 @@ const valid = `{
   "slug": "md2026-zhuhai",
   "name": {"en": "MD 2026 Zhuhai", "zh": "MD 2026 珠海"},
   "timezone": "Asia/Shanghai",
+  "missionDay": "2026-11-07",
   "weather": {"lat": 22.27, "lng": 113.58, "area": {"en": "the 情侣路 cluster", "zh": "情侣路一带"}},
   "mapFocus": {"label": {"en": "情侣路 cluster", "zh": "情侣路片区"}, "orders": [1, 2, 3]}
 }`
@@ -23,7 +24,7 @@ func TestParseValidEvent(t *testing.T) {
 	if e.Slug != "md2026-zhuhai" || e.Name.ZH != "MD 2026 珠海" || e.Location.String() != "Asia/Shanghai" {
 		t.Fatalf("unexpected event %+v", e)
 	}
-	if e.Weather.Lat != 22.27 || len(e.MapFocus.Orders) != 3 {
+	if e.MissionDay != "2026-11-07" || e.Weather.Lat != 22.27 || len(e.MapFocus.Orders) != 3 {
 		t.Fatalf("unexpected weather or focus %+v %+v", e.Weather, e.MapFocus)
 	}
 }
@@ -33,8 +34,8 @@ func TestOptionalSectionsMayBeLeftOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if e.Weather != nil || e.MapFocus != nil {
-		t.Fatalf("expected no weather or focus, got %+v", e)
+	if e.MissionDay != "" || e.Weather != nil || e.MapFocus != nil {
+		t.Fatalf("expected no Mission Day, weather or focus, got %+v", e)
 	}
 }
 
@@ -46,6 +47,8 @@ func TestParseRejectsBadEvents(t *testing.T) {
 		"bad timezone":    strings.Replace(valid, "Asia/Shanghai", "Mars/Olympus", 1),
 		"no timezone":     strings.Replace(valid, `"timezone": "Asia/Shanghai",`, ``, 1),
 		"latitude":        strings.Replace(valid, "22.27", "122.27", 1),
+		"impossible date": strings.Replace(valid, "2026-11-07", "2026-11-31", 1),
+		"date with time":  strings.Replace(valid, "2026-11-07", "2026-11-07T00:00", 1),
 		"area text":       strings.Replace(valid, `"zh": "情侣路一带"`, `"zh": ""`, 1),
 		"duplicate order": strings.Replace(valid, "[1, 2, 3]", "[1, 2, 2]", 1),
 		"zero order":      strings.Replace(valid, "[1, 2, 3]", "[0]", 1),

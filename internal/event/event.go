@@ -38,11 +38,14 @@ type MapFocus struct {
 }
 
 type Event struct {
-	Slug     string    `json:"slug"`
-	Name     Text      `json:"name"`
-	Timezone string    `json:"timezone"`
-	Weather  *Weather  `json:"weather,omitempty"`
-	MapFocus *MapFocus `json:"mapFocus,omitempty"`
+	Slug     string `json:"slug"`
+	Name     Text   `json:"name"`
+	Timezone string `json:"timezone"`
+	// MissionDay is the date of the Mission Day (YYYY-MM-DD). It runs from 00:00 to 23:59 in the
+	// event's time zone; the dashboard aligns events on it to compare them.
+	MissionDay string    `json:"missionDay,omitempty"`
+	Weather    *Weather  `json:"weather,omitempty"`
+	MapFocus   *MapFocus `json:"mapFocus,omitempty"`
 
 	// Dir is the event directory the description was loaded from.
 	Dir string `json:"-"`
@@ -105,6 +108,11 @@ func Parse(raw []byte) (*Event, error) {
 		return nil, fmt.Errorf("timezone: %w", err)
 	}
 	e.Location = loc
+	if e.MissionDay != "" {
+		if _, err := time.Parse(time.DateOnly, e.MissionDay); err != nil {
+			return nil, fmt.Errorf("missionDay %q must be a date such as 2026-12-06", e.MissionDay)
+		}
+	}
 	if w := e.Weather; w != nil {
 		if math.IsNaN(w.Lat) || math.Abs(w.Lat) > 90 || math.IsNaN(w.Lng) || math.Abs(w.Lng) > 180 {
 			return nil, fmt.Errorf("weather point %v,%v is out of range", w.Lat, w.Lng)

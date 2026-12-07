@@ -56,6 +56,7 @@ Every `mdtrace` command takes `-event NAME` (an event under `~/.config/mdtrace/e
      "slug": "md2026-zhuhai",
      "name": { "en": "MD 2026 Zhuhai", "zh": "MD 2026 珠海" },
      "timezone": "Asia/Shanghai",
+     "missionDay": "2026-11-07",
      "weather": {
        "lat": 22.2738, "lng": 113.579,
        "area": { "en": "the 情侣路 cluster", "zh": "情侣路一带" }
@@ -72,6 +73,7 @@ Every `mdtrace` command takes `-event NAME` (an event under `~/.config/mdtrace/e
    | `slug` | Lower-case letters, digits and hyphens. Names the runtime directory and the dataset folder |
    | `name` | Title of updates, charts and the dashboard, in English and Chinese |
    | `timezone` | IANA zone of the event. All message times, chart axes and exports use it |
+| `missionDay` | Optional. Date of the Mission Day (`YYYY-MM-DD`), which runs 00:00–23:59 in `timezone`. The dashboard aligns events on it to compare them |
    | `weather` | Optional. The point WeatherKit is asked about, and how messages name the area. Without it, weather is off |
    | `mapFocus` | Optional. A dense group of missions (by order) that the map charts and dashboard show in a zoomed panel |
 

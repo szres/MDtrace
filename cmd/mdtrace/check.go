@@ -131,6 +131,11 @@ func checkEvent(w io.Writer, ev *event.Event, list []missions.Mission) error {
 
 	fmt.Fprintf(w, "event      %s · %s / %s\n", ev.Slug, ev.Name.EN, ev.Name.ZH)
 	fmt.Fprintf(w, "time zone  %s\n", ev.Timezone)
+	if ev.MissionDay != "" {
+		fmt.Fprintf(w, "MD day     %s, 00:00–23:59 %s\n", ev.MissionDay, ev.Timezone)
+	} else {
+		fmt.Fprintln(w, "MD day     not set (left out of the dashboard comparison)")
+	}
 	fmt.Fprintf(w, "missions   %d\n", len(list))
 	if wx := ev.Weather; wx != nil {
 		fmt.Fprintf(w, "weather    %.4f, %.4f (%s)\n", wx.Lat, wx.Lng, wx.Area.EN)

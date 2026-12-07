@@ -2,6 +2,7 @@
   "slug": "md2026-zhuhai",
   "name": { "en": "MD 2026 Zhuhai", "zh": "MD 2026 珠海" },
   "timezone": "Asia/Shanghai",
+  "missionDay": "2026-11-07",
   "weather": {
     "lat": 22.2738,
     "lng": 113.579,

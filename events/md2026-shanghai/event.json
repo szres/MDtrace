@@ -5,6 +5,7 @@
     "zh": "MD 2026 上海"
   },
   "timezone": "Asia/Shanghai",
+  "missionDay": "2026-11-29",
   "weather": {
     "lat": 31.209,
     "lng": 121.44,
